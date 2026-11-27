@@ -22,8 +22,11 @@ get a full PDF report — **20–25 pages when every section is ticked**.
 Clicking **Generate PDF report** scouts the competitors' live websites and public
 mentions, gathers public market evidence, writes each section with Gemini, and
 downloads a PDF with a cover page, contents with page numbers, real tables,
-an executive summary, a 30/60/90-day action plan, competitor profiles as an
-appendix, and sources/limitations. Every market figure is labelled as an
+charts and visualisations (market-size range, growth trend, segmentation,
+pricing comparison, TAM/SAM/SOM funnel, Porter's Five Forces ratings — drawn
+only from figures already stated in the report, never invented), an executive
+summary, a 30/60/90-day action plan, competitor profiles as an appendix, and
+sources/limitations. A full report with charts is typically 25–28 pages. Every market figure is labelled as an
 estimate (range, year, confidence) — where no reliable public figure exists,
 the report says so and shows how to estimate it instead of inventing a number.
 
@@ -38,7 +41,10 @@ the report says so and shows how to estimate it instead of inventing a number.
    professional order, writes the executive summary and action plan last, and
    keeps the rest of the report if one section fails
 4. **Reporter** (`reporter.py`) — turns the report into the PDF (cover, contents,
-   tables, headers/footers, page numbers, page count)
+   tables, charts, headers/footers, page numbers, page count)
+5. **Charts** (`charts.py`) — draws the charts from structured chart blocks in
+   the section text, in the report's navy/gold style; a chart is skipped if
+   its numbers are missing or invalid, rather than invented
 5. **App** (`app.py`) — the Streamlit web interface the client uses
 
 ## Start here (do this today — all free)
@@ -54,7 +60,7 @@ For each paying client, deploy a **separate** copy on Streamlit Community Cloud
 1. Create a free account at https://github.com
 2. New repository (e.g. `competitor-intel-v2`) → **Add file → Upload files** →
    drag in ALL of these: `app.py`, `scout.py`, `analyst.py`, `reporter.py`,
-   `report_builder.py`, `requirements.txt` → Commit changes
+   `report_builder.py`, `charts.py`, `requirements.txt` → Commit changes
 3. Go to https://share.streamlit.io → sign in with GitHub → **Create app** →
    pick your repository, branch `main`, main file `app.py` → **Deploy**
 4. Once live: open the app → **⋮ menu → Settings → Secrets** → add:

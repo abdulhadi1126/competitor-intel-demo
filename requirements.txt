@@ -4,3 +4,4 @@ beautifulsoup4
 lxml
 requests
 fpdf2
+matplotlib

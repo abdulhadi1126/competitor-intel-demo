@@ -5,8 +5,12 @@ running header/footer with page numbers. Returns (pdf_bytes, page_count).
 fpdf2 core fonts are latin-1, so unicode is mapped to safe equivalents.
 """
 import re
+import tempfile
+import os
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+
+from charts import parse_chart_block, render_chart
 
 NAVY = (27, 42, 74)
 GOLD = (176, 141, 60)
@@ -191,6 +195,33 @@ def _parse_table_block(lines: list, i: int):
     return rows, i
 
 
+def _render_chart(pdf: ReportPDF, block_lines: list):
+    """Draw one ```chart block as an image, or nothing if it is unusable."""
+    spec = parse_chart_block("\n".join(block_lines))
+    if not spec:
+        return
+    png = render_chart(spec)
+    if not png:
+        return
+    avail = pdf.w - pdf.l_margin - pdf.r_margin
+    height = avail * 0.46
+    if pdf.get_y() + height + 10 > pdf.h - pdf.b_margin:
+        pdf.add_page()
+    tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+    try:
+        tmp.write(png)
+        tmp.close()
+        pdf.image(tmp.name, x=pdf.l_margin, w=avail, h=height)
+    finally:
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
+    pdf.ln(2)
+    if spec.get("note"):
+        pdf.rich_para("Note: " + spec["note"], size=8.5, color=GREY, space_after=4)
+
+
 def _render_body(pdf: ReportPDF, markdown_text: str):
     lines = markdown_text.splitlines()
     i = 0
@@ -200,6 +231,14 @@ def _render_body(pdf: ReportPDF, markdown_text: str):
         i += 1
         if not line:
             pdf.ln(2)
+            continue
+        if line == "```chart":
+            block = []
+            while i < len(lines) and lines[i].strip() != "```":
+                block.append(lines[i])
+                i += 1
+            i += 1  # closing fence
+            _render_chart(pdf, block)
             continue
         if line.startswith("|"):
             rows, i = _parse_table_block(lines, i - 1)

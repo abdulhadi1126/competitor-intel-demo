@@ -13,6 +13,7 @@ from scout import fetch_site_pages, search_mentions, summarize_competitor, \
 from report_builder import build_report, SECTION_ORDER
 from analyst import SECTION_SPECS
 from reporter import markdown_to_pdf
+from charts import strip_chart_blocks
 
 
 st.set_page_config(page_title="Market & Competitor Intelligence Portal", layout="wide")
@@ -251,7 +252,7 @@ if st.button("Generate PDF report", type="primary"):
         st.warning("These sections could not be generated in this run and show a "
                    f"short note instead: {', '.join(failed)}. Re-run to retry them.")
     st.subheader("Report preview")
-    st.markdown(report_md)
+    st.markdown(strip_chart_blocks(report_md))
     st.download_button(
         "Download PDF report",
         pdf_bytes,

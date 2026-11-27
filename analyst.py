@@ -19,6 +19,69 @@ HONESTY RULES (apply to every figure and claim):
 - End the section with a short "What this means for {client}" paragraph naming one concrete implication.
 """
 
+# Sections that carry a chart. The chart block is appended at the end of the
+# section and drawn into the PDF; it must reuse ONLY numbers already stated
+# in the section text. If no reliable numbers exist, omit the block entirely.
+CHART_SPECS = {
+    "market_size": (
+        "type: range. Chart the size estimate as a range bar: one row per "
+        "split/category in your size table, 'low' and 'high' set to that row's "
+        "range bounds, in the same unit as the table."
+    ),
+    "market_growth": (
+        "type: line. Chart growth over time: 'labels' are the years or periods "
+        "in your growth discussion, 'values' are the growth rates for those "
+        "periods, 'unit' is the rate unit (e.g. '% per year'). Only chart "
+        "periods for which a rate is actually stated in the text."
+    ),
+    "market_segmentation": (
+        "type: bar. Chart segment sizes: 'labels' are the segment names, "
+        "'values' are the estimated size of each segment in the same unit "
+        "and currency as your segmentation tables. Only chart segments with "
+        "a stated size estimate."
+    ),
+    "competitor_pricing": (
+        "type: bar. Chart listed prices only: 'labels' are competitor names, "
+        "'values' are their stated prices in the same currency and billing "
+        "period, 'unit' names that currency and period. Include ONLY "
+        "competitors whose price is actually listed; omit the whole chart "
+        "if fewer than two competitors have a listed price."
+    ),
+    "porter": (
+        "type: rating. Chart the five forces: 'labels' are the five force "
+        "names, 'values' are 1 for Low, 2 for Medium, 3 for High, exactly "
+        "matching the rating given for each force in the text."
+    ),
+    "tam_sam_som": (
+        "type: funnel. Chart TAM, SAM and SOM: 'labels' are TAM | SAM | SOM, "
+        "'values' are the midpoint of each level's estimate range in the "
+        "chosen currency, 'unit' names that currency. The note must state "
+        "that values are range midpoints and repeat the ranges, year, "
+        "basis and confidence from the sizing table."
+    ),
+}
+
+CHART_BLOCK_RULES = """
+CHART RULES (only for sections with a chart instruction below):
+- Append ONE fenced block at the very end of the section, exactly in this form:
+```chart
+type: <type from the chart instruction>
+title: <short chart title>
+unit: <unit, e.g. USD billion, or % per year>
+note: <year, range or basis, and confidence — the same wording as in the text>
+labels: <item 1> | <item 2> | <item 3>
+values: <number> | <number> | <number>
+```
+For a 'range' chart use 'low:' and 'high:' lines instead of 'values:'.
+- Use ONLY numbers already stated in this section, in the same unit. Never
+  add a new figure for the chart, never round a range into a single exact
+  fact, and never chart a figure the text calls unreliable or missing.
+- Plain numbers only in values/low/high (no currency symbols, commas, or %
+  signs). Labels are short: 4 words at most. Use 2 to 6 items.
+- If the section has no reliable numbers for the chart, OMIT the block
+  entirely and say so in the text instead.
+"""
+
 # key -> (heading, word target, structure prompt)
 SECTION_SPECS = {
     "market_size": (
@@ -181,6 +244,11 @@ def generate_section(api_key: str, key: str, brief: dict, profiles_text: str,
         f"STRUCTURE TO FOLLOW:\n{structure}\n\n"
         f"{HONESTY_RULES.format(client=client)}"
     )
+    if key in CHART_SPECS:
+        prompt += (
+            f"\n\n{CHART_BLOCK_RULES}\n"
+            f"CHART FOR THIS SECTION: {CHART_SPECS[key]}\n"
+        )
     text = _generate(api_key, prompt)
     if not text.strip().startswith("##"):
         text = f"## {heading}\n\n" + text
